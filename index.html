@@ -132,7 +132,7 @@ const medalSvg=on=>`<svg viewBox="0 0 44 44"><path d="M14 2h7l4 12h-7zM30 2h-7l-
 
 function home(){
  run=null;const r=rank(S.xp),t=tot(S),h=hits(S),bd=byDisc(S),st=streak(S);
- const cnt={};Q.forEach(q=>{if(!q.anulada&&q.gabarito)cnt[q.disciplina]=(cnt[q.disciplina]||0)+1});
+ const full=new Set(DB.provas.filter(p=>p.completa!==false).map(p=>p.id)),cnt={};Q.forEach(q=>{if(full.has(q.prova)&&!q.anulada&&q.gabarito)cnt[q.disciplina]=(cnt[q.disciplina]||0)+1});
  const sumC=Object.values(cnt).reduce((a,b)=>a+b,0),maxC=Math.max(1,...Object.values(cnt));
  const prio=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,c],i)=>`<div class="bar"><div class="t"><span>${i+1}. ${esc(DB.meta.disciplinas[k])}</span><span>${c} questões · ${Math.round(c/sumC*100)}%</span></div><div class="meter"><i style="width:${Math.round(c/maxC*100)}%"></i></div></div>`).join('');
  const errs=Object.entries(S.ans).filter(([id,a])=>!a.last&&QI[id]).length;
@@ -151,14 +151,14 @@ function home(){
  </div>
  <h2>Prioridade de estudo</h2>
  <div class="bars">${prio}</div>
- <p class="note">Conta as questões de cada matéria no banco (provas de guarda do Ceará, sem as anuladas). Quanto mais questões, mais ela costuma cair. É uma amostra das provas que temos, não o peso oficial do edital de Juazeiro.</p>
+ <p class="note">Conta as questões de cada matéria nas ${full.size} provas completas de guarda municipal do banco (sem as anuladas). Quanto mais questões, mais ela costuma cair. É uma amostra dessas provas, não o peso oficial do edital de Juazeiro.</p>
  <h2>Domínio por matéria</h2><div class="bars">${disc}</div>
  <h2>Medalhas</h2><div class="medals">${MEDALS.map(m=>`<div class="medal ${S.medals.includes(m[0])?'on':''}">${medalSvg()}<b>${esc(m[1])}</b><br>${esc(m[2])}</div>`).join('')}</div>
  <h2>Configurações e backup</h2>
  <label class="set"><input type="checkbox" id="ex" ${S.set.extras?'checked':''}><span>Incluir questões extras: fora do edital, de outros municípios, desatualizadas, com figura e com gabarito preliminar (sempre sinalizadas)</span></label>
  <div class="actions"><button class="btn sec" id="bk">Copiar backup do progresso</button><button class="btn sec" id="rs">Restaurar backup</button><button class="btn sec" id="zr">Zerar progresso</button></div>
  <div id="bkbox" class="hide" style="margin-top:10px"><textarea id="bkt" aria-label="Backup"></textarea><div class="actions"><button class="btn" id="bkok">Restaurar este backup</button></div><p class="note" id="bkmsg"></p></div>
- <p class="note">Banco: ${Q.length} questões reais de ${DB.provas.length} provas de guarda municipal do Ceará. ${DB.meta.aptas_treino} entram no treino padrão (edital de Juazeiro 2019, gabarito oficial); ${Q.filter(q=>!q.anulada&&!q.apta_treino).length} são extras (ligue a opção acima); ${Q.filter(q=>q.anulada).length} foram anuladas e ficam só para consulta. O progresso de cada pessoa fica salvo no navegador dela; use o backup para levar para outro aparelho.</p>
+ <p class="note">Banco: ${Q.length} questões reais de ${DB.provas.length} provas de concursos de bancas do Nordeste (guardas municipais e outros cargos com o mesmo conteúdo). ${DB.meta.aptas_treino} entram no treino padrão (edital de Juazeiro 2019, gabarito oficial); ${Q.filter(q=>!q.anulada&&!q.apta_treino).length} são extras (ligue a opção acima); ${Q.filter(q=>q.anulada).length} foram anuladas e ficam só para consulta. O progresso de cada pessoa fica salvo no navegador dela; use o backup para levar para outro aparelho.</p>
  </main>`;
  document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>start(b.dataset.m));
  $('#ex').onchange=e=>{S.set.extras=e.target.checked;save()};
@@ -182,7 +182,7 @@ function sorteada(){
  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;const again=()=>go('Sorteada',shuffle(pool()).slice(0,n),'train',again);again()});
 }
 function simulado(){
- const pv=DB.provas.map(p=>{const c=Q.filter(q=>q.prova===p.id).length;return c?`<button class="btn sec" data-p="${esc(p.id)}">${esc(p.municipio)} ${p.ano} · ${esc(p.banca)} <span class="note">(${c} questões)</span></button>`:''}).join('');
+ const pv=DB.provas.filter(p=>p.completa!==false).map(p=>{const c=Q.filter(q=>q.prova===p.id).length;return c?`<button class="btn sec" data-p="${esc(p.id)}">${esc(p.municipio)} ${p.ano} · ${esc(p.banca)} <span class="note">(${c} questões)</span></button>`:''}).join('');
  $('#app').innerHTML=`<div class="top"><div class="in"><button class="btn sun" id="back">← Início</button><b>Simulado</b></div></div><main class="wrap"><h2>Escolha a prova</h2><div class="pick">${pv}</div>
  <p class="note">Você responde em ordem, com cronômetro, e vê o resultado no fim. Questões anuladas contam como acerto, como na correção oficial.</p></main>`;
  $('#back').onclick=home;
@@ -201,7 +201,7 @@ function go(title,list,mode,again){
  if(!list.length){$('#app').innerHTML=`<div class="top"><div class="in"><button class="btn sun" id="back">← Início</button></div></div><main class="wrap"><h2>Nada por aqui ainda</h2><p>Não há questões para esta missão no momento.</p></main>`;$('#back').onclick=home;return}
  run={title,list,mode,again,i:0,ok:0,lives:3,combo:0,xp:0,picks:{},t0:Date.now(),wrong:[]};show();
 }
-function chips(q){const c=[`<span class="chip">${esc(q.disciplina_nome)}</span>`,`<span class="chip">${esc(q.municipio)} ${q.ano} · ${esc(q.banca)} · Q${q.numero}</span>`];
+function chips(q){const c=[`<span class="chip">${esc(q.disciplina_nome)}</span>`,`<span class="chip">${esc(q.municipio)} ${q.ano} · ${esc(q.banca)}${q.cargo&&!/guarda/i.test(q.cargo)?' · '+esc(q.cargo):''} · Q${q.numero}</span>`];
  if(q.status!=='ok')c.push(`<span class="chip warn">${esc(q.status_descricao)}</span>`);if(q.gabarito_preliminar)c.push(`<span class="chip warn">gabarito preliminar</span>`);return c.join('')}
 function show(){
  const r=run,q=r.list[r.i],n=r.list.length,fav=S.fav.includes(q.id),tx=q.texto_id&&TX[q.texto_id];
