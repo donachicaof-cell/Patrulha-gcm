@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patrulha GCM Juazeiro</title>
+<meta name="theme-color" content="#1d43c8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Patrulha GCM">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jogo de treino para guarda, direto e animado, sem infantilizar.
+   IDEA: o distintivo de patrulha — cada acerto sobe a patente do guarda.
+   PICTURE: escudo grande com a patente e o anel de XP no topo; a questão vira o "cartão de ocorrência".
+   COLOUR and TYPE: azul-cobalto dominante, branco, sol do Cariri (amarelo) como destaque; Rubik 800/400.
+   LAYOUT: topo com escudo e números; missões em grade; domínio por matéria em barras; quiz em coluna única. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2fb,#0b1230);--card:light-dark(#fff,#141d45);--ink:light-dark(#101a3d,#eef1ff);--mut:light-dark(#4b5680,#a6b0d8);
+--blue:#1d43c8;--blue2:#2f5df0;--sun:#ffcc29;--ok:#13a05f;--bad:#e2463b;--line:light-dark(#d5dcf0,#28336b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 40px}
+.hero{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 26px;background-image:radial-gradient(circle at 85% 10%,#3c69ff 0,transparent 55%)}
+.hero .in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:22px;margin:28px 0 12px;font-weight:800}
+.rank{font-weight:700;color:var(--sun);font-size:18px}
+.badge{width:150px;height:170px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;min-width:90px}
+.stat b{display:block;font-size:22px;line-height:1.1}.stat span{font-size:13px;opacity:.85}
+.xpbar{height:10px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin-top:10px}
+.xpbar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .6s}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;text-align:left;color:var(--ink);min-height:118px;display:flex;flex-direction:column;gap:4px}
+.mode:hover,.mode:focus-visible{border-color:var(--blue2);outline:none;transform:translateY(-2px)}
+.mode b{font-size:18px}.mode small{color:var(--mut);font-size:14px}
+.mode .tag{align-self:flex-start;background:var(--sun);color:#3a2c00;border-radius:20px;padding:1px 10px;font-size:13px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bars{display:grid;gap:8px}
+.bar{background:var(--card);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.bar .t{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar .t span:last-child{white-space:nowrap;color:var(--mut)}
+.meter{height:8px;background:var(--line);border-radius:8px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue2)}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.medal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.medal svg{width:44px;height:44px;display:block;margin:0 auto 4px}
+.medal.on{color:var(--ink);border-color:var(--sun)}.medal:not(.on) svg{filter:grayscale(1);opacity:.35}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:44px;font-weight:700;background:var(--blue);color:#fff}
+.btn.sec{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.sun{background:var(--sun);color:#2b2100}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px 16px}
+.top .in{max-width:880px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.prog{flex:1 1 160px;height:10px;background:rgba(255,255,255,.25);border-radius:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--sun);transition:width .3s}
+.hearts{font-size:20px;letter-spacing:2px}.combo{font-weight:800;color:var(--sun)}
+.qcard{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line);margin-top:16px}
+.meta{font-size:13px;color:var(--mut);display:flex;gap:6px 12px;flex-wrap:wrap}
+.chip{border-radius:20px;padding:1px 9px;background:var(--line);color:var(--ink);font-size:12px}
+.chip.warn{background:#ffe3a3;color:#5a3c00}
+.enun{white-space:pre-line;font-size:17px;margin:12px 0}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:52px}
+.opt .l{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:800}
+.opt:hover:not([disabled]){border-color:var(--blue2)}
+.opt.sel{border-color:var(--blue2);background:color-mix(in srgb,var(--blue2) 12%,var(--card))}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}.opt.ok .l{background:var(--ok)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,var(--card))}.opt.bad .l{background:var(--bad)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:14px;border:2px solid var(--line)}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.fb h3{margin:0 0 6px;font-size:19px}
+.com{white-space:pre-line}
+details.tx{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;border:1px solid var(--line)}
+details.tx summary{cursor:pointer;font-weight:700;min-height:28px}
+.txt{white-space:pre-wrap;font-size:15px;max-height:55vh;overflow:auto;margin-top:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+a.lk{color:var(--blue2);font-weight:700}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:44px;font-weight:800;color:var(--sun);text-shadow:0 3px 0 #1d43c8;pointer-events:none;animation:up 1s ease-out forwards;z-index:20}
+@keyframes up{from{opacity:1;transform:translate(-50%,-30%) scale(.8)}to{opacity:0;transform:translate(-50%,-140%) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none;opacity:0}.mode:hover{transform:none}}
+.end{text-align:center}.big{font-size:clamp(44px,10vw,72px);font-weight:800;line-height:1;color:var(--blue2)}
+.stars{font-size:40px;color:var(--sun);letter-spacing:6px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.pick button{text-align:left}
+.set{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.set input{width:22px;height:22px}
+textarea{width:100%;min-height:110px;font:14px/1.4 monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+.note{font-size:13px;color:var(--mut)}
+.hide{display:none!important}
+@media(max-width:600px){.hero .in{gap:14px}.badge{width:84px;height:96px;align-self:start}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:-98px}.stat{min-width:0}}
+</style>
+</head>
+<body>
+<script src="questoes.js"></script>
+<div id="app"><div class="hero"><div class="in"><div><h1>Patrulha GCM Juazeiro</h1><p>Carregando o banco de questões…</p></div></div></div></div>
+<script>
+{
+const KEY='gcmjdn.v1';
+const RANKS=[[0,'Recruta'],[100,'Aluno-Guarda'],[300,'Guarda 3ª Classe'],[600,'Guarda 2ª Classe'],[1000,'Guarda 1ª Classe'],[1600,'Guarda Classe Especial'],[2400,'Subinspetor'],[3400,'Inspetor'],[4600,'Subcomandante'],[6000,'Comandante']];
+const MEDALS=[['first','Primeira patrulha','Responda 10 questões',s=>tot(s)>=10],['c5','Combo 5','5 acertos seguidos',s=>s.best.combo>=5],['c10','Combo 10','10 acertos seguidos',s=>s.best.combo>=10],
+['c100','Centenário','100 questões respondidas',s=>tot(s)>=100],['c300','Veterano','300 questões respondidas',s=>tot(s)>=300],['surv','Sobrevivente','15 acertos no modo sobrevivência',s=>s.best.surv>=15],
+['jdn','Prova de Juazeiro','Conclua a prova de 2019',s=>s.best.jdn!=null],['jdn70','Aprovado','70% na prova de Juazeiro',s=>(s.best.jdn||0)>=70],['dom','Especialista','80% em uma matéria (20+ respondidas)',s=>Object.values(byDisc(s)).some(d=>d.n>=20&&d.ok/d.n>=.8)],['st7','Plantão de 7 dias','Estude 7 dias seguidos',s=>streak(s)>=7]];
+let DB,Q,QI,TX,S,run=null;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fresh=()=>({xp:0,ans:{},fav:[],days:[],best:{combo:0,surv:0,jdn:null},medals:[],set:{extras:false}});
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ans)return Object.assign(fresh(),s)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));document.cookie='gcmjdn_xp='+S.xp+';max-age=31536000;path=/;SameSite=Lax'}catch(e){}}
+const tot=s=>Object.values(s.ans).reduce((a,x)=>a+x.n,0);
+const hits=s=>Object.values(s.ans).reduce((a,x)=>a+x.ok,0);
+function byDisc(s){const r={};for(const[id,a]of Object.entries(s.ans)){const q=QI[id];if(!q)continue;const d=r[q.disciplina]||(r[q.disciplina]={n:0,ok:0});d.n+=a.n;d.ok+=a.ok}return r}
+function streak(s){const set=new Set(s.days);let n=0;const d=new Date();if(!set.has(today()))d.setDate(d.getDate()-1);
+ for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!set.has(k))break;n++;d.setDate(d.getDate()-1)}return n}
+function rank(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][0])i++;const nx=RANKS[i+1];return{i,name:RANKS[i][1],pct:nx?Math.round((xp-RANKS[i][0])/(nx[0]-RANKS[i][0])*100):100,next:nx?nx[0]-xp:0}}
+const pool=()=>Q.filter(q=>!q.anulada&&q.gabarito&&(S.set.extras||q.apta_treino));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function badge(n,lvl){return `<svg class="badge" viewBox="0 0 150 170" role="img" aria-label="Distintivo nível ${lvl}">
+<path d="M75 6 138 28v48c0 42-27 72-63 88C39 148 12 118 12 76V28z" fill="#0f2a8f"/><path d="M75 14 130 33v43c0 37-23 63-55 78C43 139 20 113 20 76V33z" fill="#ffcc29"/>
+<path d="M75 24 120 40v36c0 31-19 53-45 66-26-13-45-35-45-66V40z" fill="#1d43c8"/><path d="M75 24 120 40v10L75 34 30 50V40z" fill="#fff" opacity=".18"/>
+<text x="75" y="86" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="42" fill="#fff">${lvl}</text>
+<text x="75" y="112" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="12" fill="#ffcc29">GCM</text>
+<path d="M50 126h50" stroke="#ffcc29" stroke-width="4" stroke-linecap="round"/></svg>`}
+const medalSvg=on=>`<svg viewBox="0 0 44 44"><path d="M14 2h7l4 12h-7zM30 2h-7l-4 12h7z" fill="#1d43c8"/><circle cx="22" cy="28" r="14" fill="#ffcc29"/><circle cx="22" cy="28" r="9" fill="none" stroke="#b88a00" stroke-width="2"/><path d="m22 21 2.2 4.6 5 .6-3.7 3.4 1 4.9-4.5-2.5-4.5 2.5 1-4.9-3.7-3.4 5-.6z" fill="#b88a00"/></svg>`;
+
+function home(){
+ run=null;const r=rank(S.xp),t=tot(S),h=hits(S),bd=byDisc(S),st=streak(S);
+ const errs=Object.entries(S.ans).filter(([id,a])=>!a.last&&QI[id]).length;
+ const disc=Object.entries(DB.meta.disciplinas).map(([k,n])=>{const d=bd[k];const tot=Q.filter(q=>q.disciplina===k&&!q.anulada).length;if(!tot)return'';const p=d?Math.round(d.ok/d.n*100):0;
+  return`<div class="bar"><div class="t"><span>${esc(n)}</span><span>${d?`${p}% · ${d.n} resp.`:'não iniciada'}</span></div><div class="meter"><i style="width:${p}%"></i></div></div>`}).join('');
+ $('#app').innerHTML=`<header class="hero"><div class="in">${badge(r.i+1,r.i+1)}<div>
+ <div class="rank">${esc(r.name)}</div><h1>Patrulha GCM Juazeiro</h1>
+ <div class="xpbar" title="XP"><i style="width:${r.pct}%"></i></div><div class="note" style="color:#dfe6ff">${S.xp} XP${r.next?` · faltam ${r.next} XP para ${esc(RANKS[r.i+1][1])}`:' · patente máxima'}</div>
+ <div class="stats"><div class="stat"><b>${t}</b><span>respondidas</span></div><div class="stat"><b>${t?Math.round(h/t*100):0}%</b><span>de acerto</span></div><div class="stat"><b>${st}</b><span>dias seguidos</span></div><div class="stat"><b>${S.best.combo}</b><span>melhor combo</span></div></div>
+ </div></div></header>
+ <main class="wrap">
+ <h2>Missões</h2><div class="modes">
+ <button class="mode" data-m="quick"><span class="tag">10 questões</span><b>Patrulha rápida</b><small>Questões sorteadas de todas as matérias, com correção comentada na hora.</small></button>
+ <button class="mode" data-m="pick"><span class="tag">por matéria ou prova</span><b>Missão dirigida</b><small>Escolha uma matéria ou uma prova e treine 10 questões dela.</small></button>
+ <button class="mode" data-m="surv"><span class="tag">3 vidas · recorde ${S.best.surv}</span><b>Sobrevivência</b><small>Siga respondendo até errar três vezes. Cada acerto em sequência vale mais.</small></button>
+ <button class="mode" data-m="jdn"><span class="tag">60 questões · ${S.best.jdn==null?'não feita':S.best.jdn+'%'}</span><b>Prova Juazeiro 2019</b><small>A prova real da GCM (CETREDE), em ordem e com cronômetro. Resultado no fim.</small></button>
+ <button class="mode" data-m="err"><span class="tag">${errs} pendentes</span><b>Revisar erros</b><small>Só as questões que você errou na última tentativa.</small></button>
+ <button class="mode" data-m="bank"><span class="tag">${Q.length} questões</span><b>Consultar banco</b><small>Todas as questões, inclusive anuladas e extras, com busca e filtros.</small></button>
+ <button class="mode" data-m="fav"><span class="tag">${S.fav.length} salvas</span><b>Favoritas</b><small>As questões que você marcou com estrela.</small></button>
+ </div>
+ <h2>Domínio por matéria</h2><div class="bars">${disc}</div>
+ <h2>Medalhas</h2><div class="medals">${MEDALS.map(m=>`<div class="medal ${S.medals.includes(m[0])?'on':''}">${medalSvg()}<b>${esc(m[1])}</b><br>${esc(m[2])}</div>`).join('')}</div>
+ <h2>Configurações e backup</h2>
+ <label class="set"><input type="checkbox" id="ex" ${S.set.extras?'checked':''}><span>Incluir questões extras: fora do edital, de outros municípios, desatualizadas, com figura e com gabarito preliminar (sempre sinalizadas)</span></label>
+ <div class="actions"><button class="btn sec" id="bk">Copiar backup do progresso</button><button class="btn sec" id="rs">Restaurar backup</button><button class="btn sec" id="zr">Zerar progresso</button></div>
+ <div id="bkbox" class="hide" style="margin-top:10px"><textarea id="bkt" aria-label="Backup"></textarea><div class="actions"><button class="btn" id="bkok">Restaurar este backup</button></div><p class="note" id="bkmsg"></p></div>
+ <p class="note">Banco: ${Q.length} questões reais de ${DB.provas.length} provas de guarda municipal do Ceará. ${DB.meta.aptas_treino} entram no treino padrão (edital de Juazeiro 2019, gabarito oficial); ${Q.filter(q=>!q.anulada&&!q.apta_treino).length} são extras (ligue a opção acima); ${Q.filter(q=>q.anulada).length} foram anuladas e ficam só para consulta. O progresso de cada pessoa fica salvo no navegador dela; use o backup para levar para outro aparelho.</p>
+ </main>`;
+ document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>start(b.dataset.m));
+ $('#ex').onchange=e=>{S.set.extras=e.target.checked;save()};
+ $('#bk').onclick=()=>{const t=JSON.stringify(S);$('#bkbox').classList.remove('hide');$('#bkt').value=t;navigator.clipboard?.writeText(t).then(()=>$('#bkmsg').textContent='Backup copiado. Guarde esse texto (ex.: num bloco de notas).',()=>$('#bkmsg').textContent='Selecione e copie o texto acima.')};
+ $('#rs').onclick=()=>{$('#bkbox').classList.remove('hide');$('#bkt').value='';$('#bkmsg').textContent='Cole o texto do backup e toque em Restaurar.'};
+ $('#bkok').onclick=()=>{try{const s=JSON.parse($('#bkt').value);if(!s.ans)throw 0;S=Object.assign(fresh(),s);save();home()}catch(e){$('#bkmsg').textContent='Backup inválido.'}};
+ let armed=false;$('#zr').onclick=e=>{if(!armed){armed=true;e.target.textContent='Toque de novo para confirmar';return}S=fresh();save();home()};
+}
+function picker(){
+ const disc=Object.entries(DB.meta.disciplinas).map(([k,n])=>{const c=pool().filter(q=>q.disciplina===k).length;return c?`<button class="btn sec" data-d="${k}">${esc(n)} <span class="note">(${c})</span></button>`:''}).join('');
+ const pv=DB.provas.map(p=>{const c=pool().filter(q=>q.prova===p.id).length;return c?`<button class="btn sec" data-p="${esc(p.id)}">${esc(p.municipio)} ${p.ano} · ${esc(p.banca)} <span class="note">(${c})</span></button>`:''}).join('');
+ $('#app').innerHTML=`<div class="top"><div class="in"><button class="btn sun" id="back">← Início</button><b>Missão dirigida</b></div></div><main class="wrap"><h2>Por matéria</h2><div class="pick">${disc}</div><h2>Por prova</h2><div class="pick">${pv}</div>
+ <p class="note">${S.set.extras?'Incluindo questões extras.':'Só questões do edital de Juazeiro com gabarito oficial. Ative “questões extras” no início para ver todas.'}</p></main>`;
+ $('#back').onclick=home;
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('Missão: '+DB.meta.disciplinas[b.dataset.d],shuffle(pool().filter(q=>q.disciplina===b.dataset.d)).slice(0,10),'train'));
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('Missão por prova',pool().filter(q=>q.prova===b.dataset.p).slice(0,999),'train'));
+}
+function bank(f){
+ f=f||{d:'',p:'',s:'',t:''};
+ const L=Q.filter(q=>(!f.d||q.disciplina===f.d)&&(!f.p||q.prova===f.p)&&(!f.s||(f.s==='anulada'?q.anulada:q.status===f.s&&!q.anulada))&&(!f.t||(q.enunciado+' '+q.alternativas.map(a=>a.texto).join(' ')).toLowerCase().includes(f.t.toLowerCase())));
+ const opt=(v,t,c)=>`<option value="${esc(v)}" ${c===v?'selected':''}>${esc(t)}</option>`;
+ const lim=f.lim||40;
+ $('#app').innerHTML=`<div class="top"><div class="in"><button class="btn sun" id="back">← Início</button><b>Consultar banco</b><span>${L.length} de ${Q.length}</span></div></div><main class="wrap">
+ <div class="pick" style="margin-top:16px">
+ <select id="fd" class="btn sec" aria-label="Matéria">${opt('','Todas as matérias',f.d)}${Object.entries(DB.meta.disciplinas).filter(([k])=>Q.some(q=>q.disciplina===k)).map(([k,n])=>opt(k,n,f.d)).join('')}</select>
+ <select id="fp" class="btn sec" aria-label="Prova">${opt('','Todas as provas',f.p)}${DB.provas.map(p=>opt(p.id,p.municipio+' '+p.ano,f.p)).join('')}</select>
+ <select id="fs" class="btn sec" aria-label="Situação">${opt('','Todas as situações',f.s)}${Object.entries(DB.meta.status).map(([k,n])=>opt(k,n,f.s)).join('')}</select>
+ <input id="ft" class="btn sec" style="font-weight:400" placeholder="Buscar palavra…" value="${esc(f.t)}" aria-label="Buscar">
+ </div>
+ <div class="bars" style="margin-top:14px">${L.slice(0,lim).map((q,i)=>`<button class="mode" style="min-height:0" data-i="${i}"><span class="meta">${chips(q)}</span><span>${esc(q.enunciado.slice(0,160))}${q.enunciado.length>160?'…':''}</span></button>`).join('')||'<p>Nenhuma questão com esses filtros.</p>'}</div>
+ ${L.length>lim?`<div class="actions"><button class="btn sec" id="more">Mostrar mais (${L.length-lim} restantes)</button></div>`:''}</main>`;
+ $('#back').onclick=home;
+ const upd=()=>bank({d:$('#fd').value,p:$('#fp').value,s:$('#fs').value,t:$('#ft').value});
+ ['#fd','#fp','#fs'].forEach(k=>$(k).onchange=upd);let tm;$('#ft').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{upd();const e=$('#ft');e.focus();e.setSelectionRange(e.value.length,e.value.length)},400)};
+ if($('#more'))$('#more').onclick=()=>bank({...f,lim:lim+40});
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{go('Consulta',[L[+b.dataset.i]],'train');run.back=()=>bank(f)});
+}
+function start(m){
+ if(m==='pick')return picker();
+ if(m==='bank')return bank();
+ if(m==='quick')return go('Patrulha rápida',shuffle(pool()).slice(0,10),'train');
+ if(m==='surv')return go('Sobrevivência',shuffle(pool()),'surv');
+ if(m==='jdn')return go('Prova Juazeiro 2019',Q.filter(q=>q.prova.includes('juazeiro')).sort((a,b)=>a.numero-b.numero),'exam');
+ if(m==='err')return go('Revisar erros',shuffle(Object.entries(S.ans).filter(([id,a])=>!a.last&&QI[id]).map(([id])=>QI[id])),'train');
+ if(m==='fav')return go('Favoritas',S.fav.map(id=>QI[id]).filter(Boolean),'train');
+}
+function go(title,list,mode){
+ if(!list.length){$('#app').innerHTML=`<div class="top"><div class="in"><button class="btn sun" id="back">← Início</button></div></div><main class="wrap"><h2>Nada por aqui ainda</h2><p>Não há questões para esta missão no momento.</p></main>`;$('#back').onclick=home;return}
+ run={title,list,mode,i:0,ok:0,lives:3,combo:0,xp:0,picks:{},t0:Date.now(),wrong:[]};show();
+}
+function chips(q){const c=[`<span class="chip">${esc(q.disciplina_nome)}</span>`,`<span class="chip">${esc(q.municipio)} ${q.ano} · ${esc(q.banca)} · Q${q.numero}</span>`];
+ if(q.status!=='ok')c.push(`<span class="chip warn">${esc(q.status_descricao)}</span>`);if(q.gabarito_preliminar)c.push(`<span class="chip warn">gabarito preliminar</span>`);return c.join('')}
+function show(){
+ const r=run,q=r.list[r.i],n=r.list.length,fav=S.fav.includes(q.id),tx=q.texto_id&&TX[q.texto_id];
+ const head=r.mode==='surv'?`<span class="hearts" aria-label="${r.lives} vidas">${'♥'.repeat(r.lives)}${'♡'.repeat(3-r.lives)}</span><span>${r.ok} acertos</span>`:`<span>${r.i+1}/${n}</span><div class="prog"><i style="width:${r.i/n*100}%"></i></div>`;
+ $('#app').innerHTML=`<div class="top"><div class="in"><button class="btn sun" id="back">← Sair</button>${head}${r.mode!=='exam'?`<span class="combo">${r.combo>1?'Combo x'+r.combo:''}</span>`:`<span id="clk"></span>`}</div></div>
+ <main class="wrap"><article class="qcard"><div class="meta">${chips(q)}</div>
+ ${tx?`<details class="tx" ${r.mode==='exam'?'':'open'}><summary>Texto-base</summary><div class="txt">${esc(tx.conteudo)}</div></details>`:''}
+ <div class="enun">${esc(q.enunciado)}</div>
+ <div class="opts">${q.alternativas.map(a=>`<button class="opt ${r.picks[q.id]===a.letra?'sel':''}" data-l="${a.letra}"><span class="l">${a.letra}</span><span>${esc(a.texto)}</span></button>`).join('')}</div>
+ <div id="fb"></div>
+ ${r.mode==='exam'?`<div class="actions"><button class="btn sec" id="prev" ${r.i?'':'disabled'}>Anterior</button><button class="btn" id="nxt">${r.i+1<n?'Próxima':'Entregar prova'}</button></div>`:''}
+ </article></main>`;
+ $('#back').onclick=r.back||home;
+ if(r.mode==='exam'){
+  if(q.anulada)$('#fb').innerHTML=`<p class="note">Questão anulada pela banca: conta como acerto para todos.</p>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{r.picks[q.id]=b.dataset.l;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b))});
+  $('#prev').onclick=()=>{r.i--;show()};$('#nxt').onclick=()=>{if(r.i+1<n){r.i++;show()}else finishExam()};
+  const tick=()=>{const el=$('#clk');if(!el)return;const s=Math.floor((Date.now()-r.t0)/1000);el.textContent=`⏱ ${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;setTimeout(tick,1000)};tick();
+ }else if(q.anulada||!q.gabarito){document.querySelectorAll('.opt').forEach(b=>b.disabled=true);const last=r.i+1>=n;
+  $('#fb').innerHTML=`<div class="fb"><h3>Questão anulada pela banca</h3><div class="com">${esc(q.comentario)}</div><div class="actions"><button class="btn" id="nx">${last?'Voltar':'Próxima →'}</button></div></div>`;
+  $('#nx').onclick=()=>{if(last)(r.back||home)();else{r.i++;show()}};
+ }else document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(q,b.dataset.l));
+ window.scrollTo(0,0);
+}
+function record(q,ok){const a=S.ans[q.id]||(S.ans[q.id]={n:0,ok:0,last:false});a.n++;if(ok)a.ok++;a.last=ok;a.t=Date.now();if(!S.days.includes(today()))S.days.push(today())}
+function pop(t){const p=document.createElement('div');p.className='pop';p.textContent=t;document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}
+function answer(q,l){
+ const r=run,ok=l===q.gabarito;record(q,ok);
+ document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.l===q.gabarito)b.classList.add('ok');else if(b.dataset.l===l)b.classList.add('bad')});
+ if(ok){r.ok++;r.combo++;const g=10+Math.min(r.combo-1,5)*2;r.xp+=g;S.xp+=g;pop('+'+g+' XP');S.best.combo=Math.max(S.best.combo,r.combo)}else{r.combo=0;r.wrong.push(q.id);if(r.mode==='surv')r.lives--}
+ if(r.mode==='surv')S.best.surv=Math.max(S.best.surv,r.ok);
+ medals();save();
+ const fav=S.fav.includes(q.id),last=r.mode==='surv'?r.lives<=0||r.i+1>=r.list.length:r.i+1>=r.list.length;
+ $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Acertou!':'Errou. Gabarito: '+esc(q.gabarito)}</h3>
+ <div class="com">${esc(q.comentario)}</div><p class="note">${esc(q.comentario_fonte)}.</p>
+ <div class="actions"><button class="btn" id="nx">${last?'Ver resultado':'Próxima →'}</button><button class="btn sec" id="fv">${fav?'★ Favorita':'☆ Favoritar'}</button>
+ <a class="lk" href="${esc(q.qconcursos_busca)}" target="_blank" rel="noopener">Buscar no Qconcursos</a></div></div>`;
+ $('#fv').onclick=e=>{const i=S.fav.indexOf(q.id);if(i<0)S.fav.push(q.id);else S.fav.splice(i,1);save();e.target.textContent=i<0?'★ Favorita':'☆ Favoritar'};
+ $('#nx').onclick=()=>{if(last)(r.back||finish)();else{r.i++;show()}};
+ $('#fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+function medals(){const novas=[];for(const m of MEDALS)if(!S.medals.includes(m[0])&&m[3](S)){S.medals.push(m[0]);novas.push(m[1])}if(novas.length)setTimeout(()=>pop('Medalha: '+novas[0]),600);return novas}
+function finish(){
+ const r=run,n=r.mode==='surv'?r.ok+r.wrong.length:r.list.length,p=n?Math.round(r.ok/n*100):0,st=p>=90?3:p>=70?2:p>=50?1:0;
+ $('#app').innerHTML=`<div class="top"><div class="in"><button class="btn sun" id="back">← Início</button><b>${esc(r.title)}</b></div></div><main class="wrap end">
+ <h2>Missão concluída</h2><div class="stars" aria-label="${st} estrelas">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="big">${r.ok}/${n}</div>
+ <p>${p}% de acerto · +${r.xp} XP${r.mode==='surv'?` · recorde: ${S.best.surv}`:''}</p>
+ <div class="actions" style="justify-content:center"><button class="btn" id="again">Jogar de novo</button>${r.wrong.length?`<button class="btn sec" id="rev">Rever as ${r.wrong.length} erradas</button>`:''}</div></main>`;
+ $('#back').onclick=home;$('#again').onclick=()=>start(r.mode==='surv'?'surv':'quick');
+ if(r.wrong.length)$('#rev').onclick=()=>go('Revisão da missão',r.wrong.map(id=>QI[id]),'train');
+}
+function finishExam(){
+ const r=run;let ok=0;const wrong=[];
+ for(const q of r.list){const c=q.anulada||r.picks[q.id]===q.gabarito;if(c)ok++;else wrong.push(q.id);if(!q.anulada&&r.picks[q.id])record(q,r.picks[q.id]===q.gabarito)}
+ const p=Math.round(ok/r.list.length*100),g=ok*5;S.xp+=g;S.best.jdn=Math.max(S.best.jdn||0,p);medals();save();
+ const s=Math.floor((Date.now()-r.t0)/60000);
+ $('#app').innerHTML=`<div class="top"><div class="in"><button class="btn sun" id="back">← Início</button><b>Prova Juazeiro 2019</b></div></div><main class="wrap end">
+ <h2>Prova entregue</h2><div class="big">${ok}/60</div><p>${p}% · ${s} min · +${g} XP</p>
+ <p class="note">Questões anuladas contam como acerto, como na correção oficial.</p>
+ <div class="actions" style="justify-content:center">${wrong.length?`<button class="btn" id="rev">Corrigir as ${wrong.length} erradas com comentário</button>`:''}<button class="btn sec" id="hm">Início</button></div></main>`;
+ $('#back').onclick=home;$('#hm').onclick=home;if(wrong.length)$('#rev').onclick=()=>go('Correção da prova',wrong.map(id=>QI[id]),'train');
+}
+S=load();
+const boot=d=>{DB=d;Q=d.questoes;QI=Object.fromEntries(Q.map(q=>[q.id,q]));TX=Object.fromEntries(d.textos.map(t=>[t.id,t]));home()};
+if(window.GCM_DB)boot(window.GCM_DB);else fetch('questoes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(boot)
+.catch(e=>{$('#app').innerHTML=`<main class="wrap"><h2>Não consegui carregar as questões</h2><p>Verifique se o arquivo questoes.js está na mesma pasta do index.html. Detalhe: ${esc(e.message)}</p></main>`});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

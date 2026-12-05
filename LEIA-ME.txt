@@ -1,0 +1,28 @@
+PATRULHA GCM JUAZEIRO – Quiz de questões reais
+================================================
+
+O QUE TEM AQUI
+- 435 questões reais de 8 provas de guarda municipal do Ceará, todas com gabarito e comentário.
+- 279 entram no treino padrão (dentro do edital de Juazeiro 2019, gabarito oficial definitivo).
+- As demais são "extras" (fora do edital, de outro município, desatualizadas, com figura ou com gabarito preliminar). Ligue "Incluir questões extras" na tela inicial para treinar com elas.
+- 20 foram anuladas pela banca: aparecem em "Consultar banco", com o comentário.
+- "Consultar banco" lista as 435, com filtros por matéria, prova e situação, e busca por palavra.
+
+COMO USAR SEM BAIXAR NADA
+- Abra o link do app no navegador do celular (Chrome no Android, Safari no iPhone).
+- Para virar um ícone na tela inicial:
+  Android (Chrome): menu ⋮ > "Adicionar à tela inicial".
+  iPhone (Safari): botão Compartilhar > "Adicionar à Tela de Início".
+
+PROGRESSO
+- Cada pessoa tem o próprio progresso, salvo no navegador dela, sem login.
+- Para levar o progresso para outro aparelho: tela inicial > Backup > "Copiar backup", e no outro aparelho "Restaurar".
+- Limpar os dados do navegador apaga o progresso: faça o backup antes.
+
+HOSPEDAR VOCÊ MESMO (OPCIONAL)
+- Esta pasta é um site estático completo: index.html + questoes.js + questoes.json + ícones.
+- Pode ser publicada no GitHub Pages (grátis, link permanente) ou em qualquer hospedagem.
+- Evite o Netlify Drop sem conta: o link expira se o site não for reivindicado.
+
+ARQUIVO DE DADOS
+- questoes.json: o banco completo em JSON (provas, textos de apoio e questões).
